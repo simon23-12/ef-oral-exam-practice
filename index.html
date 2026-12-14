@@ -154,6 +154,32 @@
   .timer-btns { display: flex; gap: 8px; }
   .timer-btns .btn { min-height: 48px; padding: 10px 16px; font-size: 16px; }
 
+  /* Help */
+  .help > summary {
+    list-style: none; cursor: pointer; padding: 16px 22px; min-height: 56px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    user-select: none; -webkit-user-select: none;
+  }
+  .help > summary::-webkit-details-marker, .group > summary::-webkit-details-marker { display: none; }
+  .help > summary .hint { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .help > summary::after, .group > summary::after {
+    content: "›"; font-size: 26px; line-height: 1; color: var(--muted); transition: transform .2s ease;
+  }
+  .help[open] > summary::after, .group[open] > summary::after { transform: rotate(90deg); }
+  .help[open] > summary { border-bottom: 1px solid var(--line); }
+  .help-body { padding: 14px 16px 18px; display: grid; gap: 10px; }
+  .help-note { margin: 0 6px 4px; font-size: 15px; color: var(--muted); line-height: 1.4; }
+  .group { border: 1px solid #ece6d9; border-radius: 14px; background: #f8f5ee; overflow: hidden; }
+  .group > summary {
+    list-style: none; cursor: pointer; padding: 12px 16px; min-height: 52px;
+    display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 17px;
+  }
+  .group > summary .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .group > summary .count { margin-left: auto; font-size: 14px; color: var(--muted); font-weight: 500; }
+  .group ul { margin: 0; padding: 0 16px 14px 40px; display: grid; gap: 6px; }
+  .group li { font-size: 17px; line-height: 1.4; }
+  .group li .de { color: var(--muted); font-style: italic; font-size: 15px; }
+
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 24px; }
 </style>
 </head>
@@ -202,6 +228,14 @@
         <div class="none" id="historyNone">No tickets yet.</div>
       </div>
     </section>
+
+    <details class="panel help" id="help">
+      <summary><span><span class="label">Need help?</span><br><span class="hint">Show useful discussion phrases</span></span></summary>
+      <div class="help-body">
+        <p class="help-note">Tap a category to reveal its phrases. Try to use them without peeking!</p>
+        <div id="helpGroups"></div>
+      </div>
+    </details>
 
     <section class="panel timer">
       <div>
@@ -446,6 +480,20 @@ function draw() {
   renderHistory();
 }
 
+const CAT_ORDER = ["opinion", "point", "agree", "disagree", "interrupt", "involve", "clarify", "compromise"];
+function renderHelp() {
+  const seen = new Set();
+  $("#helpGroups").innerHTML = CAT_ORDER.map(c => {
+    const items = TICKETS[set].filter(([t, cat]) => cat === c && !seen.has(t) && seen.add(t));
+    if (!items.length) return "";
+    const [name, color] = CATS[c];
+    return `<details class="group" style="margin-bottom:10px">
+      <summary><span class="dot" style="background:${color}"></span>${name}<span class="count">${items.length}</span></summary>
+      <ul>${items.map(([t, , de]) => `<li>${esc(t)}${de ? ` <span class="de">(${esc(de)})</span>` : ""}</li>`).join("")}</ul>
+    </details>`;
+  }).join("");
+}
+
 function renderHistory() {
   $("#history").innerHTML = history.map(([t, p]) => `<li><span>${esc(t)}</span><span>P${p}</span></li>`).join("");
   $("#historyNone").style.display = history.length ? "none" : "block";
@@ -455,6 +503,7 @@ document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click",
   set = b.dataset.set;
   document.querySelectorAll("[data-set]").forEach(x => x.setAttribute("aria-pressed", x === b));
   deck = [];
+  renderHelp();
 }));
 
 /* Timer */
@@ -488,6 +537,7 @@ $("#draw").addEventListener("click", draw);
 $("#timerToggle").addEventListener("click", toggleTimer);
 $("#timerReset").addEventListener("click", resetTimer);
 
+renderHelp();
 newTopic();
 </script>
 </body>
