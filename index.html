@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="EF Oral Exam">
+<title>EF Oral Exam Practice</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --paper: #fffdf8;
+    --ink: #1f2a2e;
+    --muted: #5d6a6e;
+    --line: #ddd6c8;
+    --green: #2f6b4f;
+    --green-soft: #e3efe8;
+    --blue: #2c5d8a;
+    --amber: #b06a12;
+    --red: #a63d3d;
+    --purple: #6a4c93;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+  header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 22px 28px 6px;
+  }
+  h1 {
+    font-family: "Iowan Old Style", "Palatino", Georgia, serif;
+    font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+  .teacher {
+    flex: none; font-family: "Iowan Old Style", "Palatino", Georgia, serif; font-style: italic;
+    font-size: 17px; color: var(--muted); padding: 8px 14px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--paper); white-space: nowrap;
+  }
+
+  main {
+    display: grid; gap: 22px; padding: 16px 28px 28px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (orientation: portrait), (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 8px 24px rgba(60,50,30,.06);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 22px; border-bottom: 1px solid var(--line);
+  }
+  .label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  .btn {
+    border: 0; border-radius: 14px; padding: 14px 20px; min-height: 52px;
+    font-size: 17px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .08s ease, background .15s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:active { background: #24563f; }
+  .btn-ghost { background: transparent; border: 1px solid var(--line); }
+  .btn-ghost:active { background: #f0ebe0; }
+  .btn-big { width: 100%; min-height: 72px; font-size: 21px; border-radius: 18px; }
+
+  /* Topic */
+  #topic { padding: 22px 26px 26px; }
+  .topic-tag {
+    display: inline-block; font-size: 13px; font-weight: 600; color: var(--green);
+    background: var(--green-soft); padding: 5px 11px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .topic-title {
+    font-family: "Iowan Old Style", "Palatino", Georgia, serif;
+    font-size: clamp(26px, 3.4vw, 34px); margin: 0 0 12px; line-height: 1.15;
+  }
+  .situation { font-size: 19px; line-height: 1.5; margin: 0 0 20px; font-weight: 500; }
+  .roles { display: grid; gap: 12px; }
+  .role {
+    display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+    padding: 14px 16px; border-radius: 14px; background: #f8f5ee; border: 1px solid #ece6d9;
+    font-size: 18px; line-height: 1.45;
+  }
+  .role-num {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; color: #fff; font-size: 18px;
+  }
+  .role:nth-child(1) .role-num { background: var(--blue); }
+  .role:nth-child(2) .role-num { background: var(--amber); }
+  .role:nth-child(3) .role-num { background: var(--purple); }
+  .role strong { display: block; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .instruction { margin: 18px 0 0; font-weight: 700; font-size: 18px; text-align: center; }
+
+  .fade { animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Tickets */
+  .side { display: grid; gap: 22px; }
+  @media (orientation: landscape) and (min-width: 901px) { .side { position: sticky; top: 16px; } }
+  .ticket-area { padding: 22px; display: grid; gap: 16px; }
+  .ticket {
+    position: relative; min-height: 210px; border-radius: 18px; padding: 26px 24px 22px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    background: #fff; border: 2px dashed var(--line);
+  }
+  .ticket.has { border-style: solid; }
+  .ticket .cat {
+    position: absolute; top: 14px; left: 16px; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 999px; color: #fff;
+  }
+  .ticket .phrase {
+    font-family: "Iowan Old Style", "Palatino", Georgia, serif;
+    font-size: clamp(26px, 3.2vw, 34px); line-height: 1.25; font-weight: 600; margin: 14px 0 10px;
+  }
+  .ticket .who { font-size: 17px; color: var(--muted); }
+  .ticket .who b { color: var(--ink); }
+  .ticket .empty { color: var(--muted); font-size: 18px; line-height: 1.5; }
+  .ticket .de { font-size: 15px; color: var(--muted); font-style: italic; }
+
+  .seg { display: inline-flex; background: #efe9dc; border-radius: 12px; padding: 4px; }
+  .seg button {
+    border: 0; background: transparent; padding: 8px 16px; min-height: 40px; border-radius: 9px;
+    font-size: 15px; font-weight: 600; color: var(--muted);
+  }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+  .history { padding: 4px 22px 20px; }
+  .history ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .history li { font-size: 16px; padding: 9px 12px; border-radius: 10px; background: #f8f5ee; display: flex; justify-content: space-between; gap: 10px; }
+  .history li span:last-child { color: var(--muted); white-space: nowrap; }
+  .history .none { color: var(--muted); font-size: 15px; margin-top: 8px; }
+
+  /* Timer */
+  .timer { padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .time { font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 700; letter-spacing: .02em; }
+  .time.over { color: var(--red); }
+  .timer-btns { display: flex; gap: 8px; }
+  .timer-btns .btn { min-height: 48px; padding: 10px 16px; font-size: 16px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>EF Oral Exam Practice</h1>
+    <p class="subtitle">Discuss the case in your group of three. Draw tickets to steer the conversation.</p>
+  </div>
+  <div class="teacher">Mr Fuhs</div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="topicTitle">
+    <div class="panel-head">
+      <span class="label">Your topic</span>
+      <button class="btn btn-ghost" id="newTopic" type="button">↻ New topic</button>
+    </div>
+    <div id="topic"></div>
+  </section>
+
+  <div class="side">
+    <section class="panel">
+      <div class="panel-head">
+        <span class="label">Discussion ticket</span>
+        <div class="seg" role="group" aria-label="Ticket set">
+          <button type="button" data-set="gk" aria-pressed="true">GK</button>
+          <button type="button" data-set="lk" aria-pressed="false">LK</button>
+        </div>
+      </div>
+      <div class="ticket-area">
+        <div class="ticket" id="ticket" aria-live="polite">
+          <div class="empty">Press the button to draw a ticket.<br>The named partner must use the phrase in their next turn.</div>
+        </div>
+        <button class="btn btn-primary btn-big" id="draw" type="button">Draw a ticket</button>
+      </div>
+      <div class="history">
+        <span class="label">Used so far</span>
+        <ol id="history"></ol>
+        <div class="none" id="historyNone">No tickets yet.</div>
+      </div>
+    </section>
+
+    <section class="panel timer">
+      <div>
+        <div class="label">Discussion time</div>
+        <div class="time" id="time">0:00</div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn btn-primary" id="timerToggle" type="button">Start</button>
+        <button class="btn btn-ghost" id="timerReset" type="button">Reset</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>Practice material · Topics loosely linked to sustainability &amp; globalisation</footer>
+
+<script>
+const TOPICS = [
+  {
+    tag: "Fashion & consumption",
+    title: "The Abi Hoodie Order",
+    situation: "Your year group wants to order hoodies with your class logo. The three of you are on the planning committee and have to decide where to order them.",
+    roles: [
+      "You found an online shop that prints hoodies for only €12 each. You think low prices matter most so that everybody can afford one, and you don’t see why the year group should pay more.",
+      "You have read about working conditions in textile factories in Bangladesh. You want to order fair-trade organic hoodies, even if they cost about €35 each.",
+      "You think nobody needs another new hoodie. You suggest buying second-hand sweatshirts and printing or painting the logo on them yourselves in an art workshop."
+    ]
+  },
+  {
+    tag: "Technology & resources",
+    title: "My Phone Is Broken",
+    situation: "The screen of your friend’s two-year-old smartphone has cracked. The three of you are discussing what they should do now.",
+    roles: [
+      "It is your phone. You want the newest model because the camera is much better and all your friends have it. You think a two-year-old phone is old anyway.",
+      "You have learnt about the rare minerals in smartphones and the e-waste that ends up in countries like Ghana. You suggest repairing the screen or buying a refurbished phone.",
+      "You think the real problem is how much time you all spend on your phones. You suggest using the cheapest repair and trying a ‘digital detox’ month together."
+    ]
+  },
+  {
+    tag: "Life after school",
+    title: "Planning a Gap Year",
+    situation: "After your Abitur, the three of you want to take a gap year together before starting university or vocational training. You have to agree on a plan.",
+    roles: [
+      "You dream of doing Work and Travel in Australia and New Zealand. You think seeing the world and meeting people from other cultures is the best preparation for life.",
+      "You would prefer a volunteering programme abroad, e.g. teaching English in Ghana or working on a reforestation project in Costa Rica. You want to do something meaningful.",
+      "You are worried about long-haul flights and ‘voluntourism’. You suggest a year in Europe instead: Interrail, working on organic farms or a Voluntary Ecological Year in Germany."
+    ]
+  },
+  {
+    tag: "Globalisation in your town",
+    title: "A Global Chain Comes to Town",
+    situation: "A big international fast-food and coffee chain wants to open a branch in the empty building next to your school, where a family-run café used to be. The youth council (you three) is asked for its opinion.",
+    roles: [
+      "You are excited: the chain is cheap, open late, has free Wi-Fi and will create part-time jobs for students like you.",
+      "You are against it. You think global chains make every town look the same, produce lots of packaging waste and push out local businesses.",
+      "You don’t want to just say no. You suggest the town should instead support a young local start-up, e.g. a bubble tea or bagel shop run by people from your town."
+    ]
+  },
+  {
+    tag: "Events & tourism",
+    title: "Which Festival This Summer?",
+    situation: "The three of you have saved money for one music festival this summer. You have to decide which one to go to.",
+    roles: [
+      "You want to go to a huge international festival in Spain with world-famous headliners. You would fly there and think it’s worth it because the line-up is amazing.",
+      "You prefer a big festival in Germany that you can reach by train. You think it’s a good compromise between great music and not travelling too far.",
+      "You want to go to a small local festival that only books regional bands, has a zero-waste concept and a ‘no single-use plastic’ rule. You think it’s more about the people than the stars."
+    ]
+  },
+  {
+    tag: "Global trade",
+    title: "Fair Trade at the School Kiosk",
+    situation: "The student council (you three) has to decide whether the school kiosk should switch to fair-trade chocolate, bananas and hot chocolate. The products would be about 30 % more expensive.",
+    roles: [
+      "You want the kiosk to switch completely. You have learnt about child labour on cocoa farms and think students can afford a few cents more.",
+      "You think many students don’t have much pocket money and will simply buy their snacks at the supermarket instead. You want to keep the prices low.",
+      "You suggest offering both products side by side with information posters, so that students can decide for themselves."
+    ]
+  },
+  {
+    tag: "Online shopping",
+    title: "Black Friday Deals",
+    situation: "It’s Black Friday. The three of you are looking at online deals together and talking about whether you should buy something.",
+    roles: [
+      "You have been waiting all year for Black Friday. You want to order new headphones, sneakers and a gaming chair because the discounts are huge.",
+      "You think Black Friday makes people buy things they don’t need. You also know that many online orders are sent back and destroyed. You want to boycott it.",
+      "You think it’s fine to use the deals, but only for things you really planned to buy anyway. You suggest buying from local shops that also offer discounts."
+    ]
+  },
+  {
+    tag: "Work & globalisation",
+    title: "Finding a Part-time Job",
+    situation: "The three of you want to earn some money next to school and are comparing different part-time jobs.",
+    roles: [
+      "You want to work as a bike courier for a food delivery app. The hours are flexible, you can work when you want and you get tips.",
+      "You have read about the bad working conditions of delivery riders. You prefer a job with a proper contract in a local supermarket, even if the hours are fixed.",
+      "You want to work in a second-hand shop or a repair café. The pay is lower, but you think the job is meaningful and good for your CV."
+    ]
+  },
+  {
+    tag: "Mobility",
+    title: "Getting to School",
+    situation: "Your town is offering students a choice: a free bus ticket for the region, a discount on e-scooter rentals, or €200 towards a new bike. The three of you are discussing which option is best.",
+    roles: [
+      "You want the e-scooter discount. Scooters are fast, fun and you can leave them anywhere. You think they are a modern and green alternative to cars.",
+      "You prefer the free bus ticket because you can also use it in your free time and in bad weather. You think public transport is the fairest solution for everyone.",
+      "You want the bike money. You think e-scooters are often thrown into rivers and break quickly, and cycling keeps you fit."
+    ]
+  },
+  {
+    tag: "Social media",
+    title: "The Sponsorship Offer",
+    situation: "The three of you run a popular TikTok channel about fashion and lifestyle. A huge ultra-fast-fashion brand has offered you €2,000 for a ‘haul’ video.",
+    roles: [
+      "You want to accept the offer. It’s a lot of money, your followers love hauls and you think one video won’t change anything.",
+      "You want to refuse. The brand produces masses of cheap clothes that end up as waste in countries like Chile or Kenya, and you don’t want to promote that.",
+      "You suggest refusing the offer but turning the topic into content: a ‘thrift flip’ or ‘30 outfits with 10 pieces’ challenge, and looking for a sustainable sponsor instead."
+    ]
+  },
+  {
+    tag: "Celebrations & gifts",
+    title: "Secret Santa in Your Class",
+    situation: "Your class is organising Secret Santa before the Christmas holidays. You three are responsible for setting the rules.",
+    roles: [
+      "You think everybody should buy a real present for about €15. You love unwrapping gifts and think that’s the fun of Secret Santa.",
+      "You think most of these presents end up in a drawer. You suggest a rule that all presents must be second-hand, homemade or an experience (e.g. a voucher for a cinema trip).",
+      "You suggest no presents at all. Instead, the class should collect the money and donate it to a charity, e.g. a tree-planting or clean-water project."
+    ]
+  },
+  {
+    tag: "School life",
+    title: "The Class Trip Destination",
+    situation: "Your year group is going on a one-week trip next spring. The three of you are the class representatives and have to suggest a destination to the teachers.",
+    roles: [
+      "You want to go to London. You think it is important to practise your English and to see a global city with people from all over the world.",
+      "You want to go to a city that you can reach by train, for example Amsterdam or Copenhagen. These cities are famous for cycling and green city planning.",
+      "You want to stay in Germany and go to a nature camp in a national park. You think it’s cheaper, so everybody can come, and you can learn about environmental protection."
+    ]
+  }
+];
+
+const TICKETS = {
+  gk: [
+    ["You have to keep in mind that…", "point"], ["I don’t think you can say that…", "disagree"], ["I agree with you.", "agree"],
+    ["You also have to consider…", "point"], ["Another thing I’d like to add is…", "point"], ["That’s a good point because…", "agree"],
+    ["Sorry, I don’t agree with you.", "disagree"], ["No, that’s not right because…", "disagree"], ["That’s not the way I see it.", "disagree"],
+    ["May I interrupt?", "interrupt"], ["Could I just interrupt, please?", "interrupt"], ["I believe that…", "opinion"],
+    ["Excuse me, but can I just say…", "interrupt"], ["I am convinced that…", "opinion"], ["In my opinion…", "opinion"],
+    ["What a great idea!", "agree"], ["First, I’d like to say that…", "opinion"], ["I couldn’t have put it better myself.", "agree"],
+    ["I don’t go along with that because…", "disagree"], ["Why don’t we hear what … has to say?", "involve"], ["To come to an agreement…", "compromise"],
+    ["We should come to a compromise.", "compromise"], ["How do you feel about that?", "involve"], ["Please don’t interrupt me.", "interrupt"],
+    ["Please let me finish.", "interrupt"], ["Your suggestion is…", "compromise"], ["I absolutely disagree because…", "disagree"],
+    ["You have convinced me.", "agree"], ["I can see your point.", "agree"], ["You’re absolutely right!", "agree"]
+  ],
+  lk: [
+    ["Let me begin with …", "opinion"], ["I would like to start with …", "opinion"], ["I am convinced that …", "opinion", "überzeugt"],
+    ["You have to keep in mind that…", "point"], ["I don’t think you can say that…", "disagree"], ["I agree with you.", "agree"],
+    ["You also have to consider…", "point", "bedenken"], ["Another thing I’d like to add is…", "point"], ["That’s a good point because…", "agree"],
+    ["Sorry, I don’t agree with you.", "disagree"], ["No, that’s not right because…", "disagree"], ["That’s not the way I see it.", "disagree"],
+    ["May I interrupt?", "interrupt"], ["Could I just interrupt, please?", "interrupt"], ["I believe that…", "opinion"],
+    ["Excuse me, but can I just say…", "interrupt"], ["Absolutely!", "agree"], ["In my opinion…", "opinion"],
+    ["What is your position on …?", "involve"], ["First, I’d like to say that…", "opinion"], ["I couldn’t have put it better myself.", "agree"],
+    ["I don’t go along with that because…", "disagree"], ["Could you say that again, please?", "clarify"], ["There are three points I would like to make …", "point"],
+    ["Another important point is that …", "point"], ["As I have just said …", "clarify"], ["Please don’t interrupt me.", "interrupt"],
+    ["Please let me finish.", "interrupt"], ["Your suggestion is…", "compromise", "Vorschlag"], ["I absolutely disagree because…", "disagree"],
+    ["You have convinced me.", "agree"], ["I can see your point.", "agree"], ["It isn’t as simple as that.", "disagree"],
+    ["How do you feel about that?", "involve"], ["Why don’t we hear what … has to say?", "involve"], ["You’re absolutely right!", "agree"],
+    ["That is not what I was trying to say. My point is that …", "clarify"], ["I would like to raise another point.", "point"], ["We should also discuss what this means for …", "point"],
+    ["Scientists have found out that …", "point"], ["Let me give you an example of what I mean: …", "point"], ["I see your point, but I still feel that …", "disagree"],
+    ["Sorry, can you repeat your question?", "clarify"], ["Oh, I’ve never thought about that before. …", "agree"], ["I wouldn’t say so. In my view…", "disagree"]
+  ]
+};
+
+const CATS = {
+  opinion:    ["Give your opinion", "#2c5d8a"],
+  point:      ["Add an argument",   "#2f6b4f"],
+  agree:      ["Agree",             "#3f8a5a"],
+  disagree:   ["Disagree",          "#a63d3d"],
+  interrupt:  ["Interrupt / hold the floor", "#b06a12"],
+  involve:    ["Involve others",    "#6a4c93"],
+  compromise: ["Find a compromise", "#1f7a7a"],
+  clarify:    ["Clarify",           "#5d6a6e"]
+};
+const ROLE_COLORS = ["#2c5d8a", "#b06a12", "#6a4c93"];
+
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let set = "gk";
+let topicIdx = -1;
+let deck = [];
+let history = [];
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function newTopic() {
+  let i;
+  do { i = Math.floor(Math.random() * TOPICS.length); } while (TOPICS.length > 1 && i === topicIdx);
+  topicIdx = i;
+  const t = TOPICS[i];
+  const el = $("#topic");
+  el.innerHTML = `
+    <span class="topic-tag">${esc(t.tag)}</span>
+    <h2 class="topic-title" id="topicTitle">${esc(t.title)}</h2>
+    <p class="situation">${esc(t.situation)}</p>
+    <div class="roles">
+      ${t.roles.map((r, n) => `<div class="role"><div class="role-num">${n + 1}</div><div><strong>Partner ${n + 1}</strong>${esc(r)}</div></div>`).join("")}
+    </div>
+    <p class="instruction">Take over the roles and discuss the case with your group.</p>`;
+  el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  resetTickets();
+  resetTimer();
+}
+
+function resetTickets() {
+  deck = [];
+  history = [];
+  $("#ticket").className = "ticket";
+  $("#ticket").innerHTML = `<div class="empty">Press the button to draw a ticket.<br>The named partner must use the phrase in their next turn.</div>`;
+  renderHistory();
+}
+
+function draw() {
+  if (!deck.length) deck = shuffle(TICKETS[set].map((t, i) => i));
+  const [text, cat, de] = TICKETS[set][deck.pop()];
+  const partner = Math.floor(Math.random() * 3) + 1;
+  const [catName, catColor] = CATS[cat];
+  const el = $("#ticket");
+  el.className = "ticket has";
+  el.style.borderColor = catColor;
+  el.innerHTML = `
+    <span class="cat" style="background:${catColor}">${catName}</span>
+    <div class="phrase">${esc(text)}</div>
+    ${de ? `<div class="de">(${esc(de)})</div>` : ""}
+    <div class="who">Next turn: <b style="color:${ROLE_COLORS[partner - 1]}">Partner ${partner}</b></div>`;
+  el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  history.unshift([text, partner]);
+  renderHistory();
+}
+
+function renderHistory() {
+  $("#history").innerHTML = history.map(([t, p]) => `<li><span>${esc(t)}</span><span>P${p}</span></li>`).join("");
+  $("#historyNone").style.display = history.length ? "none" : "block";
+}
+
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  set = b.dataset.set;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  deck = [];
+}));
+
+/* Timer */
+let start = 0, elapsed = 0, tick = null;
+const LIMIT = 10 * 60;
+function fmt(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function renderTime() {
+  const s = Math.floor((elapsed + (tick ? Date.now() - start : 0)) / 1000);
+  $("#time").textContent = fmt(s);
+  $("#time").classList.toggle("over", s >= LIMIT);
+}
+function toggleTimer() {
+  if (tick) { elapsed += Date.now() - start; clearInterval(tick); tick = null; $("#timerToggle").textContent = "Start"; }
+  else { start = Date.now(); tick = setInterval(renderTime, 250); $("#timerToggle").textContent = "Pause"; }
+  renderTime();
+}
+function resetTimer() {
+  clearInterval(tick); tick = null; elapsed = 0; $("#timerToggle").textContent = "Start"; renderTime();
+}
+
+$("#newTopic").addEventListener("click", newTopic);
+$("#draw").addEventListener("click", draw);
+$("#timerToggle").addEventListener("click", toggleTimer);
+$("#timerReset").addEventListener("click", resetTimer);
+
+newTopic();
+</script>
+</body>
+</html>
