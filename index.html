@@ -133,6 +133,7 @@
   .ticket .empty { color: var(--muted); font-size: 18px; line-height: 1.5; }
   .ticket .de { font-size: 15px; color: var(--muted); font-style: italic; }
 
+  .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .seg { display: inline-flex; background: #efe9dc; border-radius: 12px; padding: 4px; }
   .seg button {
     border: 0; background: transparent; padding: 8px 16px; min-height: 40px; border-radius: 9px;
@@ -160,7 +161,7 @@
 <header>
   <div>
     <h1>EF Oral Exam Practice</h1>
-    <p class="subtitle">Discuss the case in your group of three. Draw tickets to steer the conversation.</p>
+    <p class="subtitle">Discuss the case with your partner or group. Draw tickets to steer the conversation.</p>
   </div>
   <div class="teacher">Mr Fuhs</div>
 </header>
@@ -169,7 +170,13 @@
   <section class="panel" aria-labelledby="topicTitle">
     <div class="panel-head">
       <span class="label">Your topic</span>
-      <button class="btn btn-ghost" id="newTopic" type="button">↻ New topic</button>
+      <div class="head-actions">
+        <div class="seg" role="group" aria-label="Group size" id="sizeSeg">
+          <button type="button" data-size="2" aria-pressed="false">2 partners</button>
+          <button type="button" data-size="3" aria-pressed="true">3 partners</button>
+        </div>
+        <button class="btn btn-ghost" id="newTopic" type="button">↻ New topic</button>
+      </div>
     </div>
     <div id="topic"></div>
   </section>
@@ -383,6 +390,8 @@ const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let set = "gk";
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let groupSize = store.get("groupSize") === "2" ? 2 : 3;
 let topicIdx = -1;
 let deck = [];
 let history = [];
@@ -392,20 +401,20 @@ function shuffle(a) {
   return a;
 }
 
-function newTopic() {
-  let i;
-  do { i = Math.floor(Math.random() * TOPICS.length); } while (TOPICS.length > 1 && i === topicIdx);
+function newTopic(keep) {
+  let i = topicIdx;
+  if (!keep) do { i = Math.floor(Math.random() * TOPICS.length); } while (TOPICS.length > 1 && i === topicIdx);
   topicIdx = i;
   const t = TOPICS[i];
   const el = $("#topic");
   el.innerHTML = `
     <span class="topic-tag">${esc(t.tag)}</span>
     <h2 class="topic-title" id="topicTitle">${esc(t.title)}</h2>
-    <p class="situation">${esc(t.situation)}</p>
+    <p class="situation">${esc(groupSize === 2 ? t.situation.replace(/\bthree\b/g, "two").replace(/\(you three\)/g, "(you two)").replace(/You three/g, "You two") : t.situation)}</p>
     <div class="roles">
-      ${t.roles.map((r, n) => `<div class="role"><div class="role-num">${n + 1}</div><div><strong>Partner ${n + 1}</strong>${esc(r)}</div></div>`).join("")}
+      ${t.roles.slice(0, groupSize).map((r, n) => `<div class="role"><div class="role-num">${n + 1}</div><div><strong>Partner ${n + 1}</strong>${esc(r)}</div></div>`).join("")}
     </div>
-    <p class="instruction">Take over the roles and discuss the case with your group.</p>`;
+    <p class="instruction">${groupSize === 2 ? "Take over the roles and discuss the case with your partner." : "Take over the roles and discuss the case with your group."}</p>`;
   el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
   resetTickets();
   resetTimer();
@@ -422,7 +431,7 @@ function resetTickets() {
 function draw() {
   if (!deck.length) deck = shuffle(TICKETS[set].map((t, i) => i));
   const [text, cat, de] = TICKETS[set][deck.pop()];
-  const partner = Math.floor(Math.random() * 3) + 1;
+  const partner = Math.floor(Math.random() * groupSize) + 1;
   const [catName, catColor] = CATS[cat];
   const el = $("#ticket");
   el.className = "ticket has";
@@ -442,9 +451,9 @@ function renderHistory() {
   $("#historyNone").style.display = history.length ? "none" : "block";
 }
 
-document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
   set = b.dataset.set;
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("[data-set]").forEach(x => x.setAttribute("aria-pressed", x === b));
   deck = [];
 }));
 
@@ -466,7 +475,15 @@ function resetTimer() {
   clearInterval(tick); tick = null; elapsed = 0; $("#timerToggle").textContent = "Start"; renderTime();
 }
 
-$("#newTopic").addEventListener("click", newTopic);
+$("#newTopic").addEventListener("click", () => newTopic());
+function setSize(n, redraw) {
+  groupSize = n;
+  store.set("groupSize", n);
+  document.querySelectorAll("[data-size]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.size === n));
+  if (redraw) newTopic(true);
+}
+document.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click", () => setSize(+b.dataset.size, true)));
+setSize(groupSize, false);
 $("#draw").addEventListener("click", draw);
 $("#timerToggle").addEventListener("click", toggleTimer);
 $("#timerReset").addEventListener("click", resetTimer);
